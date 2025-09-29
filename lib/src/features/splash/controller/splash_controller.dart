@@ -1,3 +1,4 @@
+import 'dart:developer';
 
 import 'package:ayumitra/src/core/routes/app_routes.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -18,6 +19,8 @@ class SplashController extends GetxController {
     await Future.delayed(const Duration(seconds: 1));
 
     final token = await secureStorage.read(key: 'token');
+
+    log('token : $token');
 
     if (token != null && token.isNotEmpty) {
       Get.offAllNamed(AppRoutes.bookings);

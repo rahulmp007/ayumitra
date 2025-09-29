@@ -136,7 +136,10 @@ class Login extends StatelessWidget {
                     return Button(
                       title: "Login",
                       onTap: () async {
-                        await ctr.login('test_user', '12345678');
+                        await ctr.login(
+                          ctr.usernameController.text.trim(),
+                          ctr.passwordController.text.trim(),
+                        );
                       },
                     );
                   },
