@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:ayumitra/src/core/data_state/data_state.dart';
 import 'package:ayumitra/src/features/auth/domain/entity/user.dart';
 import 'package:ayumitra/src/features/auth/domain/repository/auth_repo.dart';
@@ -33,6 +35,8 @@ class AuthController extends GetxController {
         await secureStorage.write(key: 'token', value: login.token);
       },
     );
+
+    log('auth state : $authState');
   }
 
   Future<String?> getToken() async {
