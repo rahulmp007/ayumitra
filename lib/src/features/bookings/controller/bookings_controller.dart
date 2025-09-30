@@ -46,15 +46,24 @@ class BookingsController extends GetxController {
 
   Rx<Ds<List<Treatment>>> treatmentsState = Rx(Initial());
 
+  Rx<Ds<bool>> registrationsState = Rx(Initial());
+
   RxList<Branch> branchList = RxList([]);
+
+  Future preRequisites() async {
+    await fetchBranches();
+    await fetchTreatments();
+  }
 
   Future<void> fetchPatients() async {
     patientsState.value = Loading();
     final result = await repository.getPatients(token: apiToken);
-    result.fold(
-      (failure) => patientsState.value = Failed(e: failure.message),
-      (data) => patientsState.value = Success(data: data),
-    );
+    result.fold((failure) => patientsState.value = Failed(e: failure.message), (
+      data,
+    ) {
+      log('data : $data');
+      return patientsState.value = Success(data: data);
+    });
   }
 
   Future<void> fetchBranches() async {
@@ -63,11 +72,12 @@ class BookingsController extends GetxController {
     result.fold(
       (failure) {
         branchList.value = [];
-        return branchesState.value = Failed(e: failure.message);
+        branchesState.value = Failed(e: failure.message);
       },
       (data) {
+        log('branches : $branchList');
         branchList.value = data;
-        return branchesState.value = Success(data: data);
+        branchesState.value = Success(data: data);
       },
     );
   }
@@ -124,7 +134,7 @@ class BookingsController extends GetxController {
 
   void setTreatmentDate(DateTime? date) {
     treatmentDate.value = date;
-    log("Treatment Date: $date");
+    log("SET Treatment Date: ${treatmentDate.value}");
   }
 
   void setHour(String? hr) {
@@ -139,93 +149,161 @@ class BookingsController extends GetxController {
 
   RxBool addTreatments = RxBool(false);
 
+  List<String> _validatePatientForm() {
+    final errors = <String>[];
+    log("VALIDATING: treatmentDate = ${treatmentDate.value}");
+
+    if (nameCtrl.text.trim().isEmpty) {
+      errors.add("Name is required");
+    }
+    if (whatsappCtrl.text.trim().isEmpty) {
+      errors.add("Phone number is required");
+    } else if (whatsappCtrl.text.trim().length != 10) {
+      errors.add("Enter a valid 10-digit phone number");
+    }
+    if (addressCtrl.text.trim().isEmpty) {
+      errors.add("Address is required");
+    }
+
+    if (branch.value == null || branch.value!.isEmpty) {
+      errors.add("Please select a branch");
+    }
+
+    // if (treatments.isEmpty) {
+    //   errors.add("Please select at least one treatment");
+    // }
+
+    if (totalAmountCtrl.text.trim().isEmpty) {
+      errors.add("Total amount is required");
+    } else {
+      final total = double.tryParse(totalAmountCtrl.text);
+      if (total == null || total <= 0) {
+        errors.add("Total amount must be greater than 0");
+      }
+    }
+
+    if (discountAmountCtrl.text.trim().isNotEmpty) {
+      final discount = double.tryParse(discountAmountCtrl.text);
+      if (discount == null || discount < 0) {
+        errors.add("Invalid discount amount");
+      }
+    }
+
+    if (advanceAmountCtrl.text.trim().isNotEmpty) {
+      final advance = double.tryParse(advanceAmountCtrl.text);
+      if (advance == null || advance < 0) {
+        errors.add("Invalid advance amount");
+      }
+    }
+
+    if (balanceAmountCtrl.text.trim().isEmpty) {
+      errors.add("Balance amount is required");
+    }
+
+    if (treatmentDate.value == null) {
+      log(treatmentDate.value.toString());
+      errors.add("Please select a treatment date");
+    }
+    if (treatmentHour.value == null || treatmentMinute.value == null) {
+      errors.add("Please select treatment time");
+    }
+
+    return errors;
+  }
+
   void setAddTreatments() {
     addTreatments.value = !addTreatments.value;
   }
 
   Future<void> registerPatient() async {
-    patientsState.value = Loading();
+    registrationsState.value = Loading();
     try {
-      await Future.delayed(Duration(seconds: 2));
-      final pdfBytes = pdfService.generatePatientPdf(
-        patientName: "Salih T",
-        phone: "+91 9876543210",
-        address: "Nadakkave, Kozhikkode",
-        bookedOn: "31/01/2024  12:12pm",
-        treatmentDate: "21/02/2024",
-        treatmentTime: "11:00 am",
-        treatments: [
-          {
-            "name": "Panchakarma",
-            "price": 230,
-            "male": 4,
-            "female": 4,
-            "total": 2540,
-          },
-          {
-            "name": "Njavara Kizhi Treatment",
-            "price": 230,
-            "male": 4,
-            "female": 4,
-            "total": 2540,
-          },
-          {
-            "name": "Panchakarma",
-            "price": 230,
-            "male": 4,
-            "female": 6,
-            "total": 2540,
-          },
-        ],
-        totalAmount: 7620,
-        discount: 500,
-        advance: 1200,
-        balance: 5920,
+      // final errors = _validatePatientForm();
+
+      // if (errors.isNotEmpty) {
+      //   Get.snackbar(
+      //     "Validation Errors",
+      //     errors.join("\n"),
+      //     snackPosition: SnackPosition.BOTTOM,
+      //     backgroundColor: Colors.red.withOpacity(0.7),
+      //     colorText: Colors.white,
+      //     duration: const Duration(seconds: 5),
+      //   );
+      //   return;
+      // }
+
+      final result = await repository.registerPatient(
+        token: apiToken,
+        data: {
+          "id": "",
+          "name": "Rahul MP",
+          "excecutive": "John Doe",
+          "payment": "Cash",
+          "phone": "9876543210",
+          "address": "123 Ayurvedic Street",
+          "total_amount": 1000,
+          "discount_amount": 100,
+          "advance_amount": 500,
+          "balance_amount": 400,
+          "date_nd_time": "01/02/2024-10:24 AM",
+          "male": "1,2",
+          "female": "",
+          "branch": "166",
+          "treatments": "1,2",
+        },
       );
 
-      await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
-
-      // await repository.registerPatient(
-      //   token: apiToken,
-      //   data: {
-      //     "name": 'rahul',
-      //     "excecutive": "jhon",
-      //     "payment": 'upi',
-      //     "phone": '9075356534',
-      //     "address": 'XYZ Street',
-      //     "total_amount": 100.0,
-      //     "discount_amount": 10.0,
-      //     "advance_amount": 50.0,
-      //     "balance_amount": 30.0,
-      //     "date_nd_time": "01/02/2024-10:24 AM",
-      //     "id": '1',
-      //     "male": ["2", "3"],
-      //     "female": ["1", "4"],
-      //     "branch": 'abcd',
-      //     "treatments": ["2", "4"],
-      //     // "name": nameCtrl.text.trim(),
-      //     // "executive": "jhon",
-      //     // "payment": paymentOption.value == 1
-      //     //     ? 'cash'
-      //     //     : paymentOption.value == 2
-      //     //     ? 'card'
-      //     //     : 'upi',
-      //     // "phone": whatsappCtrl.text.trim(),
-      //     // "address": addressCtrl.text,
-      //     // "total_amount": totalAmountCtrl.text,
-      //     // "discount_amount": discountAmountCtrl.text,
-      //     // "advance_amount": advanceAmountCtrl.text,
-      //     // "balance_amount": balanceAmountCtrl.text,
-      //     // "date_nd_time": "01/02/2024-10:24 AM",
-      //     // "id": "",
-      //     // "male": ["2", "3"],
-      //     // "female": ["1", "4"],
-      //     // "branch": branch.value,
-      //     // "treatments": ["2", "4"],
-      //   },
-      // );
+      result.fold(
+        (failure) {
+          registrationsState.value = Failed(e: failure.message);
+        },
+        (data) async {
+          registrationsState.value = Success(data: data);
+        },
+      );
     } catch (e) {
-      patientsState.value = Failed(e: e.toString());
+      registrationsState.value = Failed(e: e.toString());
     }
+  }
+
+  Future print() async {
+    await Future.delayed(Duration(seconds: 2));
+    final pdfBytes = pdfService.generatePatientPdf(
+      patientName: "Salih T",
+      phone: "+91 9876543210",
+      address: "Nadakkave, Kozhikkode",
+      bookedOn: "31/01/2024  12:12pm",
+      treatmentDate: "21/02/2024",
+      treatmentTime: "11:00 am",
+      treatments: [
+        {
+          "name": "Panchakarma",
+          "price": 230,
+          "male": 4,
+          "female": 4,
+          "total": 2540,
+        },
+        {
+          "name": "Njavara Kizhi Treatment",
+          "price": 230,
+          "male": 4,
+          "female": 4,
+          "total": 2540,
+        },
+        {
+          "name": "Panchakarma",
+          "price": 230,
+          "male": 4,
+          "female": 6,
+          "total": 2540,
+        },
+      ],
+      totalAmount: 7620,
+      discount: 500,
+      advance: 1200,
+      balance: 5920,
+    );
+
+    await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
   }
 }

@@ -72,7 +72,7 @@ class Login extends StatelessWidget {
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
-                          vertical: 14,
+                          vertical: 0,
                         ),
                         hintText: 'Enter your email',
                       ),
@@ -83,7 +83,7 @@ class Login extends StatelessWidget {
               ),
             ),
             SizedBox(height: 25),
-            Padding(
+            Padding( 
               padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
               child: Column(
                 spacing: 10,
@@ -117,7 +117,7 @@ class Login extends StatelessWidget {
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
-                          vertical: 14,
+                          vertical: 0,
                         ),
                         hintText: 'Enter password',
                       ),

@@ -10,7 +10,7 @@ abstract class BookingsRepository {
   Future<Either<Failure, List<Treatment>>> getTreatments({
     required String token,
   });
-  Future<void> registerPatient({
+  Future<Either<Failure,bool>> registerPatient({
     required String token,
     required Map<String, dynamic> data,
   });

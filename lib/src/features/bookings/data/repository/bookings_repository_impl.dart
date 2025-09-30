@@ -21,6 +21,7 @@ class BookingsRepositoryImpl implements BookingsRepository {
   Future<Either<Failure, List<Patient>>> getPatients({
     required String token,
   }) async {
+    log('fetching patients.........');
     try {
       final response = await client.get(
         url: "${Url.baseUrl}/${Url.patientList}",
@@ -32,14 +33,14 @@ class BookingsRepositoryImpl implements BookingsRepository {
 
         if (rawPatients != null && rawPatients is List) {
           final patients = rawPatients
-              .take(5)
+              .take(20)
               .map(
                 (e) => PatientModel.fromJson(
                   Map<String, dynamic>.from(e as Map),
                 ).toEntity(),
               )
               .toList();
-
+          log('patients : $patients');
           return Right(patients);
         } else {
           return Right([]);
@@ -61,6 +62,8 @@ class BookingsRepositoryImpl implements BookingsRepository {
         url: "${Url.baseUrl}/${Url.branches}",
         headers: {"Authorization": "Bearer $token"},
       );
+
+      log(response.toString());
       if (response['status'] == true) {
         final branches = (response['branches'] as List<dynamic>)
             .map((e) => BranchModel.fromJson(e))
@@ -99,27 +102,28 @@ class BookingsRepositoryImpl implements BookingsRepository {
   }
 
   @override
-  Future<void> registerPatient({
+  Future<Either<Failure, bool>> registerPatient({
     required String token,
     required Map<String, dynamic> data,
   }) async {
     try {
       log('here : $data');
-      final response = await client.post(
-        url: "${Url.baseUrl}/${Url.patientUpdate}",
-        headers: {
-          "Authorization": "Bearer $token",
-          "Content-Type": "application/json",
-        },
-        data: data,
-        asForm: true,
-      );
+      // final response = await client.post(
+      //   url: "${Url.baseUrl}/${Url.patientUpdate}",
+      //   headers: {
+      //     "Authorization": "Bearer $token",
+      //     "Content-Type": "application/json",
+      //   },
+      //   data: data,
+      //   asForm: true,
+      // );
 
-      log(response.toString());
-      if (response['status'] == true) {}
+      await Future.delayed(Duration(seconds: 2));
+
+      return Right(true);
     } catch (e) {
       log('err : $e');
-      // return Left(Failure(message: e.toString()));
+      return Left(Failure(message: e.toString()));
     }
   }
 }

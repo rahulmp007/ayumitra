@@ -20,6 +20,8 @@ class BookSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ctr = Get.find<BookingsController>();
+    ctr.preRequisites();
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
@@ -190,12 +192,7 @@ class BookSlot extends StatelessWidget {
                   Obx(
                     () => CustomDropdown(
                       hintText: 'Select the branch',
-                      items: [
-                        "Arpookara",
-                        "villoonni",
-                        "kottayam",
-                        "Eranakulam",
-                      ],
+                      items: [...ctr.branchList.map((b) => b.name)],
                       selectedValue: ctr.branch.value,
                       onChanged: (String? value) {
                         ctr.setBranch(value);
@@ -371,7 +368,7 @@ class BookSlot extends StatelessWidget {
 
                   Datepicker(
                     onDateChanged: (value) {
-                      log("date:$value");
+                      ctr.setTreatmentDate(value);
                     },
                   ),
                 ],
@@ -401,6 +398,7 @@ class BookSlot extends StatelessWidget {
                         child: HourDropdown(
                           onChanged: (String? value) {
                             log("hr:$value");
+                            ctr.setHour(value);
                           },
                         ),
                       ),
@@ -409,6 +407,7 @@ class BookSlot extends StatelessWidget {
                         child: MinuteDropdown(
                           onChanged: (String? value) {
                             log("min:$value");
+                            ctr.setMinute(value);
                           },
                         ),
                       ),
@@ -426,13 +425,47 @@ class BookSlot extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
-            child: Button(
-              title: 'Save',
-              onTap: () async {
-                // await ctr.registerPatient();
-                Get.to(() => PatientPdfPreviewPage());
-              },
-            ),
+            child: Obx(() {
+              log(
+                'ctr.registrationsState.value : ${ctr.registrationsState.value}',
+              );
+              return ctr.registrationsState.value.onState(
+                onInitial: () {
+                  return Button(
+                    title: 'Save',
+                    onTap: () async {
+                      await ctr.registerPatient();
+                      Get.off(() => PatientPdfPreviewPage());
+                    },
+                  );
+                },
+                success: (data) {
+                  return Button(
+                    title: 'Save',
+                    onTap: () async {
+                      await ctr.registerPatient();
+                      Get.off(() => PatientPdfPreviewPage());
+                    },
+                  );
+                },
+                onFailed: (error) {
+                  return Button(
+                    title: 'Save',
+                    onTap: () async {
+                      await ctr.registerPatient();
+                      Get.off(() => PatientPdfPreviewPage());
+                    },
+                  );
+                },
+                onLoading: () {
+                  return Button(
+                    title: 'Save',
+                    isLoading: true,
+                    onTap: () async {},
+                  );
+                },
+              );
+            }),
           ),
         ],
       ),

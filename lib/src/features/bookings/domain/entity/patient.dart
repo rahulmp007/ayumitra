@@ -4,6 +4,7 @@ import 'package:ayumitra/src/features/bookings/domain/entity/treatment.dart';
 class Patient {
   final int? id;
   final String name;
+  final String user;
   final String phone;
   final String address;
   final String payment;
@@ -18,6 +19,7 @@ class Patient {
   Patient({
     required this.id,
     required this.name,
+    required this.user,
     required this.phone,
     required this.address,
     required this.payment,

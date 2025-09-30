@@ -1,4 +1,3 @@
-
 import 'package:ayumitra/src/core/extensions/date_time_extensions.dart';
 import 'package:ayumitra/src/features/bookings/domain/entity/patient.dart';
 import 'package:flutter/material.dart';
@@ -87,7 +86,7 @@ class Bookingcard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                "Jithesh",
+                                patient.user ,
                                 style: GoogleFonts.poppins(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w400,

@@ -11,8 +11,8 @@ class TreatmentModel extends Treatment {
 
   factory TreatmentModel.fromJson(Map<String, dynamic> json) {
     return TreatmentModel(
-      id: json['id'],
-      treatmentId: json['treatment'],
+      id: json['id'] ?? 0,
+      treatmentId: json['treatment'] ?? 0,
       treatmentName: json['treatment_name'] ?? '',
       male: json['male'] ?? '',
       female: json['female'] ?? '',
